@@ -15,11 +15,14 @@ export type PotwProblem = {
   choices: string[];
   imageUrl?: string | null;
   orderIndex: number;
+  correctIndices?: number[] | null;
+  multiSelect?: boolean;
   correctIndex?: number;
 };
 
 export type PotwAnswer = {
   problemId: number;
+  selectedIndices?: number[];
   selectedIndex: number;
   correct: boolean;
 };

@@ -87,6 +87,8 @@ export default function POTWTab() {
             prompt: p.prompt,
             choices: p.choices,
             correctIndex: p.correctIndex,
+            multiSelect: p.multiSelect,
+            correctIndices: p.correctIndices,
             imageUrl: p.imageUrl ?? null,
           }))
         : [emptyProblem()]
@@ -123,8 +125,8 @@ export default function POTWTab() {
       prev.map((p, idx) => {
         if (idx !== pIdx || p.choices.length <= 2) return p;
         const choices = p.choices.filter((_, j) => j !== cIdx);
-        const correctIndex = p.correctIndex >= choices.length ? 0 : p.correctIndex === cIdx ? 0 : p.correctIndex;
-        return { ...p, choices, correctIndex };
+        const correctIndex = p.correctIndex === cIdx ? 0 : p.correctIndex > cIdx ? p.correctIndex - 1 : p.correctIndex;
+        return { ...p, choices, correctIndex, correctIndices: p.correctIndices?.filter(i => i !== cIdx).map(i => i > cIdx ? i - 1 : i) };
       })
     );
   };
@@ -321,14 +323,15 @@ export default function POTWTab() {
                     />
                   </label>
                 )}
+                <label className="flex gap-2 text-sm"><input type="checkbox" checked={!!p.multiSelect} onChange={e => updateProblem(pIdx, { multiSelect: e.target.checked, correctIndices: [p.correctIndex] })} /> Multiple correct choices</label>
                 <div className="space-y-1.5 pl-2">
                   {p.choices.map((c, cIdx) => (
                     <div key={cIdx} className="flex items-center gap-2">
                       <input
-                        type="radio"
+                        type={p.multiSelect ? "checkbox" : "radio"}
                         name={`correct-${pIdx}`}
-                        checked={p.correctIndex === cIdx}
-                        onChange={() => updateProblem(pIdx, { correctIndex: cIdx })}
+                        checked={p.multiSelect ? p.correctIndices?.includes(cIdx) : p.correctIndex === cIdx}
+                        onChange={() => updateProblem(pIdx, p.multiSelect ? { correctIndices: p.correctIndices?.includes(cIdx) ? p.correctIndices.filter(i => i !== cIdx) : [...(p.correctIndices ?? []), cIdx] } : { correctIndex: cIdx })}
                       />
                       <input
                         type="text"

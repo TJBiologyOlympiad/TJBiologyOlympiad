@@ -41,7 +41,7 @@ export async function GET() {
   return NextResponse.json({ weeks });
 }
 
-type ProblemInput = { prompt: string; choices: string[]; correctIndex: number; imageUrl?: string | null };
+type ProblemInput = { prompt: string; choices: string[]; correctIndex: number; correctIndices?: number[] | null; multiSelect?: boolean; imageUrl?: string | null };
 
 function validateProblems(problems: unknown): problems is ProblemInput[] {
   if (!Array.isArray(problems) || problems.length === 0) return false;
@@ -56,6 +56,7 @@ function validateProblems(problems: unknown): problems is ProblemInput[] {
       Number.isInteger(p.correctIndex) &&
       p.correctIndex >= 0 &&
       p.correctIndex < p.choices.length &&
+      (!p.multiSelect || (Array.isArray(p.correctIndices) && p.correctIndices.length > 0 && p.correctIndices.every((i: number) => Number.isInteger(i) && i >= 0 && i < p.choices.length))) &&
       (p.imageUrl == null || typeof p.imageUrl === "string")
   );
 }
@@ -95,6 +96,8 @@ export async function POST(request: Request) {
           prompt: p.prompt.trim(),
           choices: p.choices.map((c) => c.trim()),
           correctIndex: p.correctIndex,
+          multiSelect: !!p.multiSelect,
+          correctIndices: p.multiSelect ? p.correctIndices : null,
           imageUrl: p.imageUrl || null,
           orderIndex: i,
         }))

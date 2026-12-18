@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import NavbarManager from "./components/NavbarManager";
+import WinterTheme from "./components/WinterTheme";
 import Footer from "./components/Footer";
 import { cookies } from "next/headers";
 import { AuthProvider } from "@/hooks/useAuth";
@@ -48,6 +49,7 @@ export default async function RootLayout({
       <body className="min-h-screen flex flex-col font-sans bg-[#f6f6f3] text-neutral-800">
         <AuthProvider initialNavUser={initialNavUser}>
           <NavbarManager />
+          <WinterTheme />
           <main className="flex-grow">{children}</main>
         </AuthProvider>
         <Footer />

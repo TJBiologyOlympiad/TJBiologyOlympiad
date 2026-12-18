@@ -10,6 +10,7 @@ const navLinks = [
   { href: "/resources", label: "Resources" },
   { href: "/schedule", label: "Schedule" },
   { href: "/potw", label: "POTW" },
+  { href: "/contests", label: "Contests" },
 ];
 
 export default function InternalNavbar() {

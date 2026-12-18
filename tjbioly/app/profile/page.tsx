@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { Upload, Loader2 } from "lucide-react";
+import WinterTheme from "@/app/components/WinterTheme";
 import { positionFor } from "@/lib/officers";
 
 export default function ProfilePage() {
@@ -78,6 +79,7 @@ export default function ProfilePage() {
         <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">Profile</h1>
 
         <div className="mt-8 space-y-6">
+          <WinterTheme toggle />
           <div>
             <h3 className="text-xs font-bold text-neutral-400">Name</h3>
             <p className="text-lg text-neutral-900">{user.name || "—"}</p>

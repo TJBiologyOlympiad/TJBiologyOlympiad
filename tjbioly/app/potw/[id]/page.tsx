@@ -13,7 +13,7 @@ export default function POTWWeekPage({ params }: { params: Promise<{ id: string 
   const router = useRouter();
 
   const [detail, setDetail] = useState<PotwWeekDetail | null>(null);
-  const [selected, setSelected] = useState<Record<number, number>>({});
+  const [selected, setSelected] = useState<Record<number, number[]>>({});
   const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState("");
 
@@ -106,9 +106,9 @@ export default function POTWWeekPage({ params }: { params: Promise<{ id: string 
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          answers: Object.entries(selected).map(([problemId, selectedIndex]) => ({
+          answers: Object.entries(selected).map(([problemId, selectedIndices]) => ({
             problemId: Number(problemId),
-            selectedIndex,
+            selectedIndices,
           })),
           violationCount: violationCountRef.current,
           awayMs: awayMsRef.current,
@@ -142,7 +142,7 @@ export default function POTWWeekPage({ params }: { params: Promise<{ id: string 
   }
 
   const { week, attempted, attempt, problems } = detail;
-  const allAnswered = problems.length > 0 && problems.every((p) => selected[p.id] !== undefined);
+  const allAnswered = problems.length > 0 && problems.every((p) => !!selected[p.id]?.length);
   const answerByProblem = new Map((attempt?.answers ?? []).map((a: PotwAnswer) => [a.problemId, a]));
 
   return (
@@ -173,11 +173,12 @@ export default function POTWWeekPage({ params }: { params: Promise<{ id: string 
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.imageUrl} alt={`Figure for problem ${i + 1}`} className="mt-3 max-w-full border border-neutral-200" />
                 )}
+                {p.multiSelect && <p className="text-sm text-neutral-500 mt-2">Select all that apply.</p>}
                 <div className="mt-3 space-y-1.5">
                   {p.choices.map((choice, cIdx) => {
                     if (attempted) {
-                      const isCorrect = cIdx === p.correctIndex;
-                      const isSelected = graded?.selectedIndex === cIdx;
+                      const isCorrect = (p.correctIndices ?? [p.correctIndex]).includes(cIdx);
+                      const isSelected = (graded?.selectedIndices ?? [graded?.selectedIndex]).includes(cIdx);
                       return (
                         <div
                           key={cIdx}
@@ -196,12 +197,12 @@ export default function POTWWeekPage({ params }: { params: Promise<{ id: string 
                         </div>
                       );
                     }
-                    const isSelected = selected[p.id] === cIdx;
+                    const isSelected = selected[p.id]?.includes(cIdx);
                     return (
                       <button
                         key={cIdx}
                         type="button"
-                        onClick={() => setSelected((prev) => ({ ...prev, [p.id]: cIdx }))}
+                        onClick={() => setSelected((prev) => ({ ...prev, [p.id]: p.multiSelect ? (prev[p.id]?.includes(cIdx) ? prev[p.id].filter(i => i !== cIdx) : [...(prev[p.id] ?? []), cIdx]) : [cIdx] }))}
                         aria-pressed={isSelected}
                         className={`block w-full text-left py-2.5 px-3 border rounded-sm transition-colors ${
                           isSelected ? "border-sage bg-[#edf3e8] text-neutral-900" : "border-neutral-300 text-neutral-700 hover:border-sage hover:bg-neutral-50"

@@ -23,6 +23,8 @@ export type POTWProblemAdmin = {
   id?: number;
   prompt: string;
   choices: string[];
+  correctIndices?: number[] | null;
+  multiSelect?: boolean;
   correctIndex: number;
   imageUrl?: string | null;
   orderIndex?: number;

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { supabase } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 
-type SubmittedAnswer = { problemId: number; selectedIndex: number };
+type SubmittedAnswer = { problemId: number; selectedIndex: number; selectedIndices?: number[] };
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
@@ -37,7 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // Grade server-side — never trust client-submitted correctness.
     const { data: problems, error: problemsError } = await supabase
       .from("POTWProblem")
-      .select("id, prompt, choices, correctIndex, imageUrl, orderIndex")
+      .select("id, prompt, choices, correctIndex, correctIndices, multiSelect, imageUrl, orderIndex")
       .eq("weekId", weekId)
       .order("orderIndex");
     if (problemsError || !problems || problems.length === 0) {
@@ -45,15 +45,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
 
     const submitted = new Map(
-      (Array.isArray(answers) ? (answers as SubmittedAnswer[]) : []).map((a) => [a.problemId, a.selectedIndex])
+      (Array.isArray(answers) ? (answers as SubmittedAnswer[]) : []).map((a) => [a.problemId, a])
     );
 
     const gradedAnswers = problems.map((p) => {
-      const selectedIndex = submitted.has(p.id) ? Number(submitted.get(p.id)) : -1;
+      const answer = submitted.get(p.id);
+      const selectedIndices = Array.isArray(answer?.selectedIndices) ? [...new Set(answer.selectedIndices.filter(i => Number.isInteger(i) && i >= 0 && i < p.choices.length))] : Number.isInteger(answer?.selectedIndex) ? [answer!.selectedIndex] : [];
+      const selectedIndex = selectedIndices[0] ?? -1;
+      const correctIndices: number[] = p.multiSelect ? p.correctIndices : [p.correctIndex];
       return {
         problemId: p.id,
         selectedIndex,
-        correct: selectedIndex === p.correctIndex,
+        selectedIndices,
+        correct: selectedIndices.length === correctIndices.length && correctIndices.every(i => selectedIndices.includes(i)),
       };
     });
 

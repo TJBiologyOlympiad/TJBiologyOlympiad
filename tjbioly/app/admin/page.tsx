@@ -6,10 +6,11 @@ import UsersTab from "@/app/components/admin/UsersTab";
 import AttendanceTab from "@/app/components/admin/AttendanceTab";
 import ContestsTab from "@/app/components/admin/ContestsTab";
 import POTWTab from "@/app/components/admin/POTWTab";
+import SettingsTab from "@/app/components/admin/SettingsTab";
 import AnnouncementsTab from "@/app/components/admin/AnnouncementsTab";
 import { UserType, AttendanceBlockType } from "@/app/components/admin/types";
 
-const TABS = ["users", "attendance", "contests", "potw", "announcements"] as const;
+const TABS = ["users", "attendance", "contests", "potw", "announcements", "settings"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function AdminPage() {
@@ -104,7 +105,7 @@ export default function AdminPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">Admin</h1>
 
         <div className="flex flex-wrap gap-2 mt-8 mb-8">
-          {TABS.filter(tab => tab !== "announcements" || isOfficer).map((tab) => (
+          {TABS.filter(tab => (tab !== "announcements" && tab !== "settings") || isOfficer).map((tab) => (
             <button
               key={tab}
               onClick={() => { setActiveTab(tab); sessionStorage.setItem("admin-tab", tab); }}
@@ -134,6 +135,7 @@ export default function AdminPage() {
         {activeTab === "contests" && <ContestsTab />}
         {activeTab === "potw" && <POTWTab />}
         {activeTab === "announcements" && isOfficer && <AnnouncementsTab />}
+        {activeTab === "settings" && isOfficer && <SettingsTab />}
       </div>
     </div>
   );

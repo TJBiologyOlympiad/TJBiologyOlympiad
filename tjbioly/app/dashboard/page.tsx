@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useState, useCallback } from "react";
 import { ChevronDown, ChevronRight, Loader2, Download, Trash2 } from "lucide-react";
+import ActiveContests from "@/app/components/ActiveContests";
 import Announcements from "@/app/components/Announcements";
 
 type AttendanceBlock = {
@@ -186,6 +187,7 @@ export default function DashboardPage() {
       <div className="max-w-4xl mx-auto">
         <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">Dashboard</h1>
         <p className="mt-1 text-sm text-neutral-500">Roles: {user.roles.join(", ") || "user"}</p>
+        <div className="mt-8"><ActiveContests /></div>
         <div className="mt-8"><Announcements /></div>
 
         {/* Mark attendance */}
