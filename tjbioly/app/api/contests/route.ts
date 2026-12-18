@@ -15,8 +15,9 @@ export async function GET(request: Request) {
   const query = supabase.from("Contest").select(admin ? "*" : "id,topic,description,startAt,endAt,published");
   const {data,error} = await (admin ? query : query.eq("published",true)).order("startAt");
   if (error) return R.json({error:"Could not load contests"}, {status:500});
-  const {data: attempts} = await supabase.from("ContestAttempt").select(admin ? "*,User(name,username)" : "contestId,submittedAt").match(admin ? {} : {userId:user.id});
-  return R.json({contests: (data ?? []).map(row => { const {passwordHash, ...contest} = row as unknown as Record<string,unknown>; return {...contest, passwordProtected:!!passwordHash}; }), attempts});
+  const {data: attempts, error: attemptsError} = await supabase.from("ContestAttempt").select(admin ? "*,User(name,username)" : "contestId,submittedAt").match(admin ? {} : {userId:user.id});
+  if (attemptsError) return R.json({error:"Could not load activity"}, {status:500});
+  return R.json({contests: (data ?? []).map(row => { const {passwordHash, ...contest} = row as unknown as Record<string,unknown>; return {...contest, passwordProtected:!!passwordHash || !!contest.passcode}; }), attempts});
 }
 
 export async function POST(request: Request) {
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
     if (!user.roles.includes("officer")) return R.json({error:"Unauthorized"}, {status:403});
     const {id,topic,description,startAt,endAt,password,published,problems} = body;
     if (typeof topic !== "string" || !topic.trim() || !Number.isFinite(Date.parse(startAt)) || !(Date.parse(endAt)>Date.parse(startAt)) || !Array.isArray(problems) || !problems.length || problems.some(p => !p.prompt?.trim() || !Array.isArray(p.choices) || p.choices.length < 2 || p.choices.some((c:unknown)=>typeof c !== "string" || !c.trim()) || !Array.isArray(p.correctIndices) || !p.correctIndices.length || (!p.multiSelect && p.correctIndices.length !== 1) || p.correctIndices.some((i: number)=>!Number.isInteger(i)||i<0||i>=p.choices.length))) return R.json({error:"Enter a title, valid dates and complete questions with correct choices."},{status:400});
-    const row = {topic,description,startAt,endAt,published:!!published,problems,...(typeof password === "string" && password ? {passwordHash:hash(password)} : password === null ? {passwordHash:null} : {})};
+    const row = {topic,description,startAt,endAt,published:!!published,problems,...(typeof password === "string" ? {passcode:password || null,passwordHash:password ? hash(password) : null} : {})};
     if (id) {
       const {count,error} = await supabase.from("ContestAttempt").select("id",{count:"exact",head:true}).eq("contestId",id);
       if (error || count) return R.json({error:"Contest cannot be edited after attempts begin."},{status:409});
@@ -55,6 +56,16 @@ export async function POST(request: Request) {
   if (body.action !== "submit" || !attempt) return R.json({error:"Start the contest first"},{status:400});
   const answers = now <= Date.parse(contest.endAt) + 5000 ? body.answers ?? {} : {};
   const score = contest.problems.filter((p:{correctIndices:number[]},i:number)=>Array.isArray(answers[i]) && answers[i].length === p.correctIndices.length && p.correctIndices.every(c=>answers[i].includes(c))).length;
-  const {error} = await supabase.from("ContestAttempt").update({answers,score,telemetry:body.telemetry ?? {},submittedAt:new Date().toISOString()}).eq("id",attempt.id).is("submittedAt",null);
+  const durationMs = Math.max(0, Math.min(now, Date.parse(contest.endAt)) - Date.parse(attempt.startedAt));
+  const {error} = await supabase.from("ContestAttempt").update({answers,score,telemetry:{...body.telemetry,durationMs},submittedAt:new Date().toISOString()}).eq("id",attempt.id).is("submittedAt",null);
   return R.json(error ? {error:"Could not submit contest"} : {submitted:true},{status:error?500:200});
+}
+
+export async function DELETE(request: Request) {
+  const user = await getCurrentUser();
+  if (!user?.roles.includes("officer")) return R.json({error:"Unauthorized"}, {status:403});
+  const id = Number(new URL(request.url).searchParams.get("id"));
+  if (!Number.isSafeInteger(id) || id <= 0) return R.json({error:"Invalid contest"}, {status:400});
+  const {error} = await supabase.from("Contest").delete().eq("id",id);
+  return R.json(error ? {error:"Could not delete contest"} : {success:true}, {status:error?500:200});
 }

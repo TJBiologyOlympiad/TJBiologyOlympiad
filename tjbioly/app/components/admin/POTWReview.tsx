@@ -2,15 +2,7 @@
 import { useEffect, useState } from "react";
 import { POTWAttemptAdmin, POTWWeekAdmin, UserType } from "./types";
 
-function formatTime(ms: number) {
-  if (!ms) return "—";
-  const seconds = Math.round(ms / 1000);
-  return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s`;
-}
-
-function flagged(attempt: POTWAttemptAdmin) {
-  return attempt.violationCount >= 2 || attempt.awayMs >= 30000 || attempt.copyCount > 0 || attempt.pasteCount > 0;
-}
+import { formatTime, flagged } from "./activity";
 
 export default function POTWReview({ week, onCreatorChange }: {
   week: POTWWeekAdmin;

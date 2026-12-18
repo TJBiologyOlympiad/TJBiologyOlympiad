@@ -183,3 +183,5 @@ create table if not exists "ContestAttempt" (
 );
 alter table "Contest" enable row level security;
 alter table "ContestAttempt" enable row level security;
+
+alter table "Contest" add column if not exists passcode text;
