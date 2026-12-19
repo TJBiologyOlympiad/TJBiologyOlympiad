@@ -21,7 +21,7 @@ export default async function Home() {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-8 py-20 space-y-24">
         <Announcements />
-        <section id="about" className="grid gap-10 lg:grid-cols-2 lg:items-center">
+        <section id="about" className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
           <div>
             <h2 className="text-xl font-semibold tracking-tight inline-block border-b-2 border-sage pb-1">About</h2>
             <p className="mt-5 leading-relaxed">
@@ -41,7 +41,9 @@ export default async function Home() {
           <img
             src="/images/club-26-27.jpg"
             alt="TJ Biology Olympiad members, 2026-2027"
-            className="w-full aspect-[4/3]   rounded"
+            width={3975}
+            height={2982}
+            className="h-auto w-full rounded"
           />
         </section>
 
