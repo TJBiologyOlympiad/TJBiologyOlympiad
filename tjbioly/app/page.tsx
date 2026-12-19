@@ -39,8 +39,8 @@ export default async function Home() {
             </p>
           </div>
           <img
-            src="/images/club-24-25.jpg"
-            alt="TJ Biology Olympiad members, 2024-2025"
+            src="/images/club-26-27.jpg"
+            alt="TJ Biology Olympiad members, 2026-2027"
             className="w-full aspect-[4/3]   rounded"
           />
         </section>
